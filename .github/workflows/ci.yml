@@ -1,0 +1,17 @@
+name: Rust
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy
+      - run: cargo +1.100.0 fmt --check
+      - run: cargo +1.100.0 clippy --locked --offline --all-targets -- -D warnings
+      - run: cargo +1.100.0 build --locked --offline
+      - run: cargo +1.100.0 test --locked --offline
+      - run: cargo +1.100.0 package --locked --offline
